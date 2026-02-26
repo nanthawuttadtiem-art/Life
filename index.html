@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Life Improve App</title>
+
+<style>
+body{
+  font-family: Arial;
+  margin:0;
+  background: linear-gradient(135deg,#4facfe,#00f2fe);
+}
+
+.top-title{
+  text-align:center;
+  color:white;
+  padding:15px;
+  font-size:22px;
+  font-weight:bold;
+}
+
+.container{
+  max-width:400px;
+  margin:auto;
+  background:white;
+  padding:25px;
+  border-radius:15px;
+  box-shadow:0 10px 20px rgba(0,0,0,0.2);
+}
+
+input,select,button{
+  width:100%;
+  padding:10px;
+  margin-top:10px;
+  border-radius:8px;
+  border:1px solid #ccc;
+}
+
+button{
+  background:#4facfe;
+  color:white;
+  border:none;
+  cursor:pointer;
+  font-weight:bold;
+}
+
+.menu{
+  display:none;
+  text-align:center;
+}
+
+.card{
+  background:white;
+  padding:20px;
+  margin:10px;
+  border-radius:15px;
+  box-shadow:0 5px 10px rgba(0,0,0,0.2);
+  cursor:pointer;
+}
+
+.page{
+  display:none;
+  padding:20px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="top-title">
+Website to improve the quality of life
+</div>
+
+<!-- LOGIN -->
+<div id="loginPage" class="container">
+<h2 style="text-align:center;">ก้าวแรกสู่การพัฒนาตัวเอง</h2>
+
+<input type="email" id="loginEmail" placeholder="อีเมล">
+<input type="password" id="loginPass" placeholder="รหัสผ่าน">
+
+<button onclick="login()">เข้าสู่ระบบ</button>
+<button onclick="showRegister()">สมัครสมาชิก</button>
+</div>
+
+<!-- REGISTER -->
+<div id="registerPage" class="container" style="display:none;">
+<h2>สมัครสมาชิก</h2>
+
+<input type="email" id="regEmail" placeholder="อีเมล">
+<input type="password" id="regPass" placeholder="รหัสผ่าน">
+
+<button onclick="register()">สมัคร</button>
+<button onclick="backLogin()">กลับ</button>
+</div>
+
+<!-- MENU -->
+<div id="menu" class="menu">
+<h2 style="color:white;">เมนูหลัก</h2>
+
+<div class="card" onclick="openPage('moneyPage')">💰 รายรับรายจ่าย</div>
+<div class="card" onclick="openPage('healthPage')">🔥 แคลอรี่ / เดิน</div>
+<div class="card" onclick="openPage('notifyPage')">⏰ แจ้งเตือนกิจกรรม</div>
+<div class="card" onclick="openPage('profilePage')">👤 โปรไฟล์</div>
+
+<button onclick="logout()">ออกจากระบบ</button>
+</div>
+
+<!-- MONEY -->
+<div id="moneyPage" class="page">
+<h2>รายรับรายจ่าย</h2>
+
+<select id="type">
+<option value="income">รายรับ</option>
+<option value="expense">รายจ่าย</option>
+</select>
+
+<input type="number" id="amount" placeholder="จำนวนเงิน">
+
+<button onclick="addMoney()">บันทึก</button>
+
+<p>รายรับ: <span id="incomeTotal">0</span></p>
+<p>รายจ่าย: <span id="expenseTotal">0</span></p>
+<p>คงเหลือ: <span id="balance">0</span></p>
+
+<button onclick="backMenu()">กลับ</button>
+</div>
+
+<!-- HEALTH -->
+<div id="healthPage" class="page">
+<h2>แคลอรี่ & การเดิน</h2>
+
+<input type="number" id="eatCal" placeholder="แคลอรี่ที่กิน">
+<input type="number" id="walkStep" placeholder="จำนวนก้าวเดิน">
+
+<button onclick="saveHealth()">บันทึก</button>
+
+<p>รวมแคลอรี่: <span id="totalEat">0</span></p>
+<p>รวมก้าวเดิน: <span id="totalWalk">0</span></p>
+
+<button onclick="backMenu()">กลับ</button>
+</div>
+
+<!-- NOTIFY -->
+<div id="notifyPage" class="page">
+<h2>แจ้งเตือนกิจกรรม</h2>
+
+<input type="text" id="activity" placeholder="กิจกรรม">
+<input type="time" id="time">
+
+<button onclick="addNotify()">เพิ่มแจ้งเตือน</button>
+
+<ul id="notifyList"></ul>
+
+<button onclick="backMenu()">กลับ</button>
+</div>
+
+<!-- PROFILE -->
+<div id="profilePage" class="page">
+<h2>โปรไฟล์</h2>
+
+<input type="text" id="name" placeholder="ชื่อ">
+<input type="number" id="age" placeholder="อายุ">
+
+<button onclick="saveProfile()">บันทึกโปรไฟล์</button>
+
+<button onclick="backMenu()">กลับ</button>
+</div>
+
+<script>
+let users = JSON.parse(localStorage.getItem("users")) || [];
+let currentUser = null;
+
+function showRegister(){
+document.getElementById("loginPage").style.display="none";
+document.getElementById("registerPage").style.display="block";
+}
+
+function backLogin(){
+document.getElementById("loginPage").style.display="block";
+document.getElementById("registerPage").style.display="none";
+}
+
+function register(){
+let email=document.getElementById("regEmail").value;
+let pass=document.getElementById("regPass").value;
+
+if(!email || !pass){
+alert("กรอกข้อมูลให้ครบ");
+return;
+}
+
+let exist = users.find(u=>u.email===email);
+if(exist){
+alert("อีเมลนี้ถูกใช้แล้ว");
+return;
+}
+
+users.push({
+email:email,
+pass:pass,
+income:0,
+expense:0,
+eat:0,
+walk:0,
+notify:[]
+});
+
+localStorage.setItem("users",JSON.stringify(users));
+alert("สมัครสำเร็จ");
+backLogin();
+}
+
+function login(){
+let email=document.getElementById("loginEmail").value;
+let pass=document.getElementById("loginPass").value;
+
+let user=users.find(u=>u.email===email && u.pass===pass);
+
+if(!user){
+alert("อีเมลหรือรหัสผ่านผิด");
+return;
+}
+
+currentUser=user;
+
+document.getElementById("loginPage").style.display="none";
+document.getElementById("menu").style.display="block";
+}
+
+function logout(){
+location.reload();
+}
+
+function openPage(id){
+document.getElementById("menu").style.display="none";
+document.getElementById(id).style.display="block";
+}
+
+function backMenu(){
+document.querySelectorAll(".page").forEach(p=>p.style.display="none");
+document.getElementById("menu").style.display="block";
+}
+
+function addMoney(){
+let type=document.getElementById("type").value;
+let amount=parseFloat(document.getElementById("amount").value);
+
+if(type==="income"){
+currentUser.income+=amount;
+}else{
+currentUser.expense+=amount;
+}
+
+saveUsers();
+
+document.getElementById("incomeTotal").innerText=currentUser.income;
+document.getElementById("expenseTotal").innerText=currentUser.expense;
+document.getElementById("balance").innerText=currentUser.income-currentUser.expense;
+}
+
+function saveHealth(){
+let eat=parseFloat(document.getElementById("eatCal").value)||0;
+let walk=parseFloat(document.getElementById("walkStep").value)||0;
+
+currentUser.eat+=eat;
+currentUser.walk+=walk;
+
+saveUsers();
+
+document.getElementById("totalEat").innerText=currentUser.eat;
+document.getElementById("totalWalk").innerText=currentUser.walk;
+}
+
+function addNotify(){
+let act=document.getElementById("activity").value;
+let time=document.getElementById("time").value;
+
+if(!act || !time){
+alert("กรอกข้อมูล");
+return;
+}
+
+currentUser.notify.push({act,time});
+saveUsers();
+
+showNotify();
+
+scheduleNotify(act,time);
+}
+
+function showNotify(){
+let list=document.getElementById("notifyList");
+list.innerHTML="";
+
+currentUser.notify.forEach(n=>{
+let li=document.createElement("li");
+li.innerText=n.act+" - "+n.time;
+list.appendChild(li);
+});
+}
+
+function scheduleNotify(act,time){
+let now=new Date();
+let target=new Date();
+let [h,m]=time.split(":");
+
+target.setHours(h);
+target.setMinutes(m);
+
+let diff=target-now;
+
+if(diff>0){
+setTimeout(()=>{
+alert("ถึงเวลา: "+act);
+},diff);
+}
+}
+
+function saveProfile(){
+alert("บันทึกโปรไฟล์แล้ว");
+}
+
+function saveUsers(){
+localStorage.setItem("users",JSON.stringify(users));
+}
+</script>
+
+</body>
+</html>
